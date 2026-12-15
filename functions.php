@@ -1,68 +1,77 @@
 <?php
 /**
- * Child Theme functions
+ * Beflex Child functions and definitions
  *
- * @author Eoxia <contact@eoxia.com>
- * @link https://developer.wordpress.org/themes/basics/theme-functions/
+ * The parent theme loads its own stylesheet and script: only the child
+ * assets are enqueued here.
+ *
+ * @link https://developer.wordpress.org/themes/advanced-topics/child-themes/
+ *
+ * @package Beflex_Child
  * @since 3.0.0
- * @package beflex-child
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
- * Enqueue style of parent
+ * Add the child stylesheet to the block editor.
  *
- * @method theme_enqueue_styles
+ * @since 5.0.0
+ *
  * @return void
  */
-function theme_enqueue_styles() {
-    wp_enqueue_style( 'beflex-parent-style', get_template_directory_uri() . '/assets/css/style.min.css', array(), wp_get_theme()->get( 'Version' ) );
+function beflex_child_setup() {
+	add_editor_style( 'assets/css/style.min.css' );
 }
-add_action( 'wp_enqueue_scripts', 'theme_enqueue_styles' );
+add_action( 'after_setup_theme', 'beflex_child_setup' );
 
 /**
- * Enqueue style of child
+ * Enqueue the child stylesheet, after the Beflex one.
  *
- * @method theme_enqueue_styles
+ * Nothing is loaded while the compiled stylesheet is empty.
+ *
+ * @since 5.0.0 Replaces theme_enqueue_styles() and theme_child_enqueue_style().
+ *
  * @return void
  */
-function theme_child_enqueue_style() {
-	/** Styles */
-	wp_enqueue_style( 'beflex-child-style', get_stylesheet_directory_uri() . '/assets/css/style.min.css' );
-	wp_enqueue_style( 'custom-child-style', get_stylesheet_directory_uri() . '/style.css' );
+function beflex_child_enqueue_assets() {
+	if ( ! filesize( get_stylesheet_directory() . '/assets/css/style.min.css' ) ) {
+		return;
+	}
 
-	/** Scripts */
-	wp_enqueue_script( 'beflex-child-js', get_stylesheet_directory_uri() . '/assets/js/theme.js' );
+	wp_enqueue_style(
+		'beflex-child-style',
+		get_stylesheet_directory_uri() . '/assets/css/style.min.css',
+		array( 'beflex-style' ),
+		wp_get_theme()->get( 'Version' )
+	);
 }
-add_action( 'wp_enqueue_scripts', 'theme_child_enqueue_style', 11 );
+add_action( 'wp_enqueue_scripts', 'beflex_child_enqueue_assets' );
 
 /**
- * Save ACF fields in child theme
+ * Save the ACF field groups as JSON in the child theme.
  *
- * @method save_acf_child
- * @return string
+ * @since 5.0.0 Replaces save_acf_child().
+ *
+ * @return string Folder of the JSON files.
  */
-function save_acf_child() {
+function beflex_child_acf_json_save_path() {
 	return get_stylesheet_directory() . '/acf-json';
 }
-add_filter( 'acf/settings/save_json', 'save_acf_child' );
+add_filter( 'acf/settings/save_json', 'beflex_child_acf_json_save_path' );
 
 /**
- * Load ACF fields of the parent theme
+ * Load the ACF field groups saved as JSON in the child theme.
  *
- * @method load_acf_parent
- * @param  Array $paths paths of files.
- * @return Array $paths paths of files.
+ * @since 5.0.0 Replaces load_acf_parent(): Beflex 5 has no acf-json folder.
+ *
+ * @param string[] $paths Folders of the JSON files.
+ * @return string[] Folders of the JSON files.
  */
-function load_acf_parent( $paths ) {
-	if ( is_child_theme() ) {
-		$paths[] = get_template_directory() . '/acf-json';
-		$paths[] = get_stylesheet_directory() . '/acf-json';
-	}
+function beflex_child_acf_json_load_paths( $paths ) {
+	$paths[] = get_stylesheet_directory() . '/acf-json';
 	return $paths;
 }
-add_filter( 'acf/settings/load_json', 'load_acf_parent' );
-
-// Blocks
-require_once 'inc/blocks.php';
-// Patterns
-require_once 'inc/block-patterns.php';
+add_filter( 'acf/settings/load_json', 'beflex_child_acf_json_load_paths' );
