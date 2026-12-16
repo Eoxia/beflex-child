@@ -1,0 +1,54 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "beflex-child/key-figure",
+	"version": "1.0.0",
+	"title": "Key figure",
+	"category": "design",
+	"icon": "chart-bar",
+	"description": "A number that stands out, with a short label, counted up when it scrolls into view.",
+	"keywords": [ "number", "statistic", "counter" ],
+	"textdomain": "beflex-child",
+	"attributes": {
+		"value": {
+			"type": "integer",
+			"default": 100
+		},
+		"prefix": {
+			"type": "string",
+			"default": ""
+		},
+		"suffix": {
+			"type": "string",
+			"default": "%"
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"animate": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"color": {
+			"text": true,
+			"background": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css",
+	"viewScriptModule": "file:./view.js"
+}
