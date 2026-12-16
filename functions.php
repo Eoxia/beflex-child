@@ -63,55 +63,26 @@ function beflex_child_setup() {
 add_action( 'after_setup_theme', 'beflex_child_setup' );
 
 /**
- * Register every block of the blocks/ folder.
+ * Register the blocks of the blocks/ folder, one folder per block.
  *
- * Each block is a folder holding a block.json: WordPress reads its render
- * file, stylesheet and scripts from it. With `supports.autoRegister`, the
- * block needs no JavaScript build: the editor shows its server rendering and
- * a field for each simple attribute. See AGENTS.md.
+ * WordPress reads everything else (render file, styles, scripts) from the
+ * block.json of the block. A compiled block is registered from its build/
+ * folder, a block without build from its own folder. See AGENTS.md.
  *
  * @since 5.0.0
  *
  * @return void
  */
 function beflex_child_register_blocks() {
-	foreach ( glob( get_stylesheet_directory() . '/blocks/*/block.json' ) as $block_json ) {
-		register_block_type( dirname( $block_json ) );
+	foreach ( glob( get_stylesheet_directory() . '/blocks/*', GLOB_ONLYDIR ) as $block_dir ) {
+		if ( file_exists( $block_dir . '/build/block.json' ) ) {
+			register_block_type( $block_dir . '/build' );
+		} elseif ( file_exists( $block_dir . '/block.json' ) ) {
+			register_block_type( $block_dir );
+		}
 	}
 }
 add_action( 'init', 'beflex_child_register_blocks' );
-
-/**
- * Give the block attributes the translated labels of their labels.php file.
- *
- * WordPress does not translate the attribute labels of block.json, which name
- * the fields of the editor sidebar.
- *
- * @since 5.0.0
- *
- * @param array $metadata Metadata read from a block.json file.
- * @return array Metadata, with the attribute labels.
- */
-function beflex_child_add_block_labels( $metadata ) {
-	if ( empty( $metadata['file'] ) || empty( $metadata['attributes'] ) ) {
-		return $metadata;
-	}
-
-	$labels_file = dirname( $metadata['file'] ) . '/labels.php';
-
-	if ( 0 !== strpos( wp_normalize_path( $labels_file ), wp_normalize_path( get_stylesheet_directory() . '/blocks/' ) ) || ! is_readable( $labels_file ) ) {
-		return $metadata;
-	}
-
-	foreach ( (array) require $labels_file as $attribute => $label ) {
-		if ( isset( $metadata['attributes'][ $attribute ] ) ) {
-			$metadata['attributes'][ $attribute ]['label'] = $label;
-		}
-	}
-
-	return $metadata;
-}
-add_filter( 'block_type_metadata', 'beflex_child_add_block_labels' );
 
 /**
  * Enqueue the child stylesheets, after the Beflex one.

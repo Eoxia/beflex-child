@@ -2,7 +2,7 @@
 
 Child theme of [Beflex](https://github.com/Eoxia/BeFlex), the Eoxia block theme. Copy it for each site to customize the site without touching Beflex, which then keeps receiving its updates.
 
-Requires Beflex 5.0 or later, WordPress 7.0 or later (for the PHP-only blocks) and PHP 7.4 or later.
+Requires Beflex 5.0 or later, WordPress 6.6 or later and PHP 7.4 or later.
 
 ## Customize the site
 
@@ -17,13 +17,13 @@ Most changes are made in **Appearance > Editor** and need no code. For what belo
 | Patterns | `patterns/*.php`, registered by WordPress on its own |
 | Other CSS, kept in order | `assets/scss/style.scss`, compiled into `assets/css/` |
 | Quick CSS fixes, no build needed | `style.css`, loaded last |
-| Site-specific blocks, no JS build | `blocks/<name>/`, registered on their own (example: `blocks/key-figure/`) |
-| Translations | `languages/` (`beflex-child.pot`, `fr_FR.po`, `fr_FR.mo`) |
+| Site-specific blocks | `blocks/<name>/`, one folder per block, registered on their own from their `block.json` |
+| Translations | `languages/<locale>.po` and `.mo` (for example `fr_FR.mo`) |
 | ACF field groups | `acf-json/`, saved there by ACF |
 
-See [AGENTS.md](AGENTS.md) for the rules followed by developers and AI agents (where each change goes, block structure, WordPress standards, checks), and [DESIGN.md](https://github.com/Eoxia/BeFlex/blob/develop/DESIGN.md) in Beflex for the palette, font and pattern conventions.
+See [AGENTS.md](AGENTS.md) for the rules followed by developers and AI agents: where each change goes, where to look for the current WordPress standards, and the checks to run. See [DESIGN.md](https://github.com/Eoxia/BeFlex/blob/develop/DESIGN.md) in Beflex for the palette, font and pattern conventions.
 
-Blocks shared between sites, or that need rich editing in the canvas (and so a JavaScript build), belong in the EO Blocks plugin.
+Blocks shared between sites belong in the EO Blocks plugin.
 
 ## Development
 
