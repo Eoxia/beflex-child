@@ -1,68 +1,132 @@
 <?php
 /**
- * Child Theme functions
+ * Beflex Child functions and definitions
  *
- * @author Eoxia <contact@eoxia.com>
- * @link https://developer.wordpress.org/themes/basics/theme-functions/
+ * The parent theme loads its own stylesheet and script: only the child
+ * assets are enqueued here.
+ *
+ * @link https://developer.wordpress.org/themes/advanced-topics/child-themes/
+ *
+ * @package Beflex_Child
  * @since 3.0.0
- * @package beflex-child
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
- * Enqueue style of parent
+ * Get the child stylesheets that hold CSS rules, in loading order.
  *
- * @method theme_enqueue_styles
+ * - assets/css/style.min.css: compiled from assets/scss, where styles are
+ *   kept in order.
+ * - style.css: quick fixes written straight into the file, loaded last so
+ *   that they win.
+ *
+ * A file with no rule (only comments, like the style.css header) is left out,
+ * so that a fresh copy of the theme loads no useless file.
+ *
+ * @since 5.0.0
+ *
+ * @return string[] Paths relative to the child theme folder, keyed by handle.
+ */
+function beflex_child_get_stylesheets() {
+	$stylesheets = array(
+		'beflex-child-style' => 'assets/css/style.min.css',
+		'beflex-child-fixes' => 'style.css',
+	);
+
+	foreach ( $stylesheets as $handle => $file ) {
+		$path = get_stylesheet_directory() . '/' . $file;
+		$css  = is_readable( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local theme file.
+
+		if ( '' === trim( preg_replace( '#/\*.*?\*/#s', '', $css ) ) ) {
+			unset( $stylesheets[ $handle ] );
+		}
+	}
+
+	return $stylesheets;
+}
+
+/**
+ * Set up the child theme: translations and editor styles.
+ *
+ * @since 5.0.0
+ *
  * @return void
  */
-function theme_enqueue_styles() {
-    wp_enqueue_style( 'beflex-parent-style', get_template_directory_uri() . '/assets/css/style.min.css', array(), wp_get_theme()->get( 'Version' ) );
+function beflex_child_setup() {
+	load_child_theme_textdomain( 'beflex-child', get_stylesheet_directory() . '/languages' );
+
+	add_editor_style( array_values( beflex_child_get_stylesheets() ) );
 }
-add_action( 'wp_enqueue_scripts', 'theme_enqueue_styles' );
+add_action( 'after_setup_theme', 'beflex_child_setup' );
 
 /**
- * Enqueue style of child
+ * Register the blocks of the blocks/ folder, one folder per block.
  *
- * @method theme_enqueue_styles
+ * WordPress reads everything else (render file, styles, scripts) from the
+ * block.json of the block. A compiled block is registered from its build/
+ * folder, a block without build from its own folder. See AGENTS.md.
+ *
+ * @since 5.0.0
+ *
  * @return void
  */
-function theme_child_enqueue_style() {
-	/** Styles */
-	wp_enqueue_style( 'beflex-child-style', get_stylesheet_directory_uri() . '/assets/css/style.min.css' );
-	wp_enqueue_style( 'custom-child-style', get_stylesheet_directory_uri() . '/style.css' );
-
-	/** Scripts */
-	wp_enqueue_script( 'beflex-child-js', get_stylesheet_directory_uri() . '/assets/js/theme.js' );
+function beflex_child_register_blocks() {
+	foreach ( glob( get_stylesheet_directory() . '/blocks/*', GLOB_ONLYDIR ) as $block_dir ) {
+		if ( file_exists( $block_dir . '/build/block.json' ) ) {
+			register_block_type( $block_dir . '/build' );
+		} elseif ( file_exists( $block_dir . '/block.json' ) ) {
+			register_block_type( $block_dir );
+		}
+	}
 }
-add_action( 'wp_enqueue_scripts', 'theme_child_enqueue_style', 11 );
+add_action( 'init', 'beflex_child_register_blocks' );
 
 /**
- * Save ACF fields in child theme
+ * Enqueue the child stylesheets, after the Beflex one.
  *
- * @method save_acf_child
- * @return string
+ * @since 5.0.0 Replaces theme_enqueue_styles() and theme_child_enqueue_style().
+ *
+ * @return void
  */
-function save_acf_child() {
+function beflex_child_enqueue_assets() {
+	$version    = wp_get_theme()->get( 'Version' );
+	$dependency = 'beflex-style';
+
+	foreach ( beflex_child_get_stylesheets() as $handle => $file ) {
+		$path = get_stylesheet_directory() . '/' . $file;
+
+		// The file time busts the cache of fixes made without a version bump.
+		wp_enqueue_style( $handle, get_stylesheet_directory_uri() . '/' . $file, array( $dependency ), $version . '.' . filemtime( $path ) );
+		$dependency = $handle;
+	}
+}
+add_action( 'wp_enqueue_scripts', 'beflex_child_enqueue_assets' );
+
+/**
+ * Save the ACF field groups as JSON in the child theme.
+ *
+ * @since 5.0.0 Replaces save_acf_child().
+ *
+ * @return string Folder of the JSON files.
+ */
+function beflex_child_acf_json_save_path() {
 	return get_stylesheet_directory() . '/acf-json';
 }
-add_filter( 'acf/settings/save_json', 'save_acf_child' );
+add_filter( 'acf/settings/save_json', 'beflex_child_acf_json_save_path' );
 
 /**
- * Load ACF fields of the parent theme
+ * Load the ACF field groups saved as JSON in the child theme.
  *
- * @method load_acf_parent
- * @param  Array $paths paths of files.
- * @return Array $paths paths of files.
+ * @since 5.0.0 Replaces load_acf_parent(): Beflex 5 has no acf-json folder.
+ *
+ * @param string[] $paths Folders of the JSON files.
+ * @return string[] Folders of the JSON files.
  */
-function load_acf_parent( $paths ) {
-	if ( is_child_theme() ) {
-		$paths[] = get_template_directory() . '/acf-json';
-		$paths[] = get_stylesheet_directory() . '/acf-json';
-	}
+function beflex_child_acf_json_load_paths( $paths ) {
+	$paths[] = get_stylesheet_directory() . '/acf-json';
 	return $paths;
 }
-add_filter( 'acf/settings/load_json', 'load_acf_parent' );
-
-// Blocks
-require_once 'inc/blocks.php';
-// Patterns
-require_once 'inc/block-patterns.php';
+add_filter( 'acf/settings/load_json', 'beflex_child_acf_json_load_paths' );

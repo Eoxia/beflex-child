@@ -1,31 +1,9 @@
-/*
-Theme Name: BeFlex Child
-Theme URI: https://www.eoxia.com
-Author: the Eoxia team
-Description: Child theme of BeFlex
-License: AGPLv3
-License URI: https://spdx.org/licenses/AGPL-3.0-or-later.html
-Version: 3.0.0
-Text Domain: beflex
-*/
-/*!
- * Font Awesome Free 5.8.2 by @fontawesome - https://fontawesome.com
- * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
+/**
+ * Beflex Child styles.
+ *
+ * Loaded after the Beflex stylesheet, on the site and in the block editor.
+ * Prefer theme.json and the Site Editor for colors, fonts and spacing:
+ * keep this file for what they cannot do.
+ *
+ * Build: npm run build (or npm start to rebuild on save).
  */
-.fa,
-.fas,
-.far,
-.fal,
-.fab {
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-font-smoothing: antialiased;
-  display: inline-block;
-  font-style: normal;
-  font-variant: normal;
-  text-rendering: auto;
-  line-height: 1;
-}
-
-/*--------------------------------------------------------------
-# Child style
---------------------------------------------------------------*/
