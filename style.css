@@ -14,4 +14,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: beflex-child
 */
 
-/* Styles go in assets/scss/style.scss: see README.md. */
+/*
+ * Quick fixes: write CSS below, it is loaded on the site and in the editor,
+ * after Beflex and after assets/scss (compiled into assets/css), so it wins.
+ * For lasting styles, prefer assets/scss/style.scss: see README.md.
+ */
+

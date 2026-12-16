@@ -15,7 +15,8 @@ Most changes are made in **Appearance > Editor** and need no code. For what belo
 | Templates (home, page, single…) | `templates/*.html` |
 | Template parts (header, footer…) | `parts/*.html` |
 | Patterns | `patterns/*.php`, registered by WordPress on its own |
-| Other CSS | `assets/scss/style.scss` |
+| Other CSS, kept in order | `assets/scss/style.scss`, compiled into `assets/css/` |
+| Quick CSS fixes, no build needed | `style.css`, loaded last |
 | ACF field groups | `acf-json/`, saved there by ACF |
 
 See [DESIGN.md](https://github.com/Eoxia/BeFlex/blob/develop/DESIGN.md) in Beflex for the palette, font and pattern conventions, and the templates and parts to copy.
@@ -35,7 +36,7 @@ composer lint      # WordPress coding standards
 npm run zip        # beflex-child.zip, without the development files
 ```
 
-The compiled CSS (`assets/css/`) is committed so that the theme can be installed from git. It is loaded only when it is not empty.
+The compiled CSS (`assets/css/`) is committed so that the theme can be installed from git. Both `assets/css/style.min.css` and `style.css` are loaded on the site and in the editor only when they hold CSS rules, in that order, after Beflex.
 
 ## License
 

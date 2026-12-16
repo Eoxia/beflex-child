@@ -16,37 +16,68 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Add the child stylesheet to the block editor.
+ * Get the child stylesheets that hold CSS rules, in loading order.
+ *
+ * - assets/css/style.min.css: compiled from assets/scss, where styles are
+ *   kept in order.
+ * - style.css: quick fixes written straight into the file, loaded last so
+ *   that they win.
+ *
+ * A file with no rule (only comments, like the style.css header) is left out,
+ * so that a fresh copy of the theme loads no useless file.
+ *
+ * @since 5.0.0
+ *
+ * @return string[] Paths relative to the child theme folder, keyed by handle.
+ */
+function beflex_child_get_stylesheets() {
+	$stylesheets = array(
+		'beflex-child-style' => 'assets/css/style.min.css',
+		'beflex-child-fixes' => 'style.css',
+	);
+
+	foreach ( $stylesheets as $handle => $file ) {
+		$path = get_stylesheet_directory() . '/' . $file;
+		$css  = is_readable( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local theme file.
+
+		if ( '' === trim( preg_replace( '#/\*.*?\*/#s', '', $css ) ) ) {
+			unset( $stylesheets[ $handle ] );
+		}
+	}
+
+	return $stylesheets;
+}
+
+/**
+ * Add the child stylesheets to the block editor.
  *
  * @since 5.0.0
  *
  * @return void
  */
 function beflex_child_setup() {
-	add_editor_style( 'assets/css/style.min.css' );
+	add_editor_style( array_values( beflex_child_get_stylesheets() ) );
 }
 add_action( 'after_setup_theme', 'beflex_child_setup' );
 
 /**
- * Enqueue the child stylesheet, after the Beflex one.
- *
- * Nothing is loaded while the compiled stylesheet is empty.
+ * Enqueue the child stylesheets, after the Beflex one.
  *
  * @since 5.0.0 Replaces theme_enqueue_styles() and theme_child_enqueue_style().
  *
  * @return void
  */
 function beflex_child_enqueue_assets() {
-	if ( ! filesize( get_stylesheet_directory() . '/assets/css/style.min.css' ) ) {
-		return;
-	}
+	$version    = wp_get_theme()->get( 'Version' );
+	$dependency = 'beflex-style';
 
-	wp_enqueue_style(
-		'beflex-child-style',
-		get_stylesheet_directory_uri() . '/assets/css/style.min.css',
-		array( 'beflex-style' ),
-		wp_get_theme()->get( 'Version' )
-	);
+	foreach ( beflex_child_get_stylesheets() as $handle => $file ) {
+		$path = get_stylesheet_directory() . '/' . $file;
+
+		// The file time busts the cache of fixes made without a version bump.
+		wp_enqueue_style( $handle, get_stylesheet_directory_uri() . '/' . $file, array( $dependency ), $version . '.' . filemtime( $path ) );
+		$dependency = $handle;
+	}
 }
 add_action( 'wp_enqueue_scripts', 'beflex_child_enqueue_assets' );
 
